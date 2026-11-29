@@ -4,6 +4,6 @@
     {
         public string? Photo { get; set; } = default!;
 
-
+        public ICollection<Membership> Memberships { get; set; } = new HashSet<Membership>();
     }
 }

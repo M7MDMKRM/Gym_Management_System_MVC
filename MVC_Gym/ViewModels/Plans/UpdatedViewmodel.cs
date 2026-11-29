@@ -1,7 +1,7 @@
 ﻿using MVC_Gym.Entities;
 using System.ComponentModel.DataAnnotations;
 
-namespace MVC_Gym.ViewModels
+namespace MVC_Gym.ViewModels.Plans
 {
     public class UpdatedViewmodel
     {

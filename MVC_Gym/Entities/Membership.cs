@@ -1,5 +1,4 @@
-﻿
-namespace MVC_Gym.Entities
+﻿namespace MVC_Gym.Entities
 {
     public class Membership : BaseEntity
     {
@@ -8,5 +7,17 @@ namespace MVC_Gym.Entities
         public int PlanId { get; set; }
         public Plan? Plan { get; set; } = default!;
         public DateTime EndDate { get; set; }
+
+        public string Status
+        {
+            get
+            {
+                if (EndDate <= DateTime.Now)
+                    return "Expired";
+                if (CreatedAt > DateTime.Now)
+                    return "Upcoming";
+                return "Active";
+            }
+        }
     }
 }
