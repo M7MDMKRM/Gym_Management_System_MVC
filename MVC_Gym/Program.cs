@@ -4,6 +4,7 @@ using GymManagementG04.Services.Classes;
 using GymManagementG04.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using MVC_Gym;
 using MVC_Gym.Contexts;
 using GymManagementG04.Profiles;
 using MVC_Gym.Repositories.Classes;
@@ -30,12 +31,18 @@ builder.Services.AddScoped<IMembershipRepositories, MembershipRepository>();
 builder.Services.AddScoped<IPlanServices, Planservices>();
 builder.Services.AddScoped<IMemberRepository, MemberRepository>();
 builder.Services.AddScoped<IMemberService, MemberService>();
+builder.Services.AddScoped<ITrainerRepository, TrainerRepository>();
+builder.Services.AddScoped<ISessionRepository, SessionRepository>();
+builder.Services.AddScoped<ITrainerService, TrainerService>();
+builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
 builder.Services.AddAutoMapper(config =>
 {
     config.AddProfile(new MappingProfile());
 });
 
 var app = builder.Build();
+
+await app.MigrateAndSeedAsync();
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
