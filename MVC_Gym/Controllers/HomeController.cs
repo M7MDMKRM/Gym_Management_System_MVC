@@ -1,23 +1,28 @@
 using System.Diagnostics;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MVC_Gym.Models;
+using MVC_Gym.Services.Interfaces;
 
 namespace MVC_Gym.Controllers
 {
+    [Authorize]
     public class HomeController : Controller
     {
-        private readonly ILogger<HomeController> _logger;
+        private readonly IAnalyticsService _analyticsService;
 
-        public HomeController(ILogger<HomeController> logger)
+        public HomeController(IAnalyticsService analyticsService)
         {
-            _logger = logger;
+            _analyticsService = analyticsService;
         }
 
-        public IActionResult Index()
+        public async Task<IActionResult> Index(CancellationToken ct)
         {
-            return View();
+            var result = await _analyticsService.GetAnalyticsDataAsync(ct);
+            return View(result);
         }
 
+        [AllowAnonymous]
         public IActionResult Privacy()
         {
             return View();

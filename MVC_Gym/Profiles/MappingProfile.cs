@@ -1,7 +1,8 @@
-﻿using AutoMapper;
+using AutoMapper;
 using GymManagementG04.ViewModels.Members;
 using MVC_Gym.Entities;
 using MVC_Gym.ViewModels.Members;
+using MVC_Gym.ViewModels.Memberships;
 
 namespace GymManagementG04.Profiles
 {
@@ -10,6 +11,7 @@ namespace GymManagementG04.Profiles
         public MappingProfile()
         {
             MapMember();
+            MapMembership();
         }
 
         private void MapMember()
@@ -37,6 +39,16 @@ namespace GymManagementG04.Profiles
                         City = src.City,
                         Street = src.Street
                     }));
+        }
+
+        private void MapMembership()
+        {
+            CreateMap<Member, MemberSelectListViewModel>();
+            CreateMap<Plan, PlanSelectListViewModel>();
+            CreateMap<Membership, MembershipViewModel>()
+                .ForMember(dest => dest.MemberName, options => options.MapFrom(src => src.Member!.Name))
+                .ForMember(dest => dest.PlanName, options => options.MapFrom(src => src.Plan!.Name))
+                .ForMember(dest => dest.StartDate, options => options.MapFrom(src => src.CreatedAt));
         }
     }
 }

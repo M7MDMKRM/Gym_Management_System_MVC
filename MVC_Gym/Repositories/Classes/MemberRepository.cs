@@ -1,4 +1,4 @@
-﻿using GymManagementG04.Repositories.Interfaces;
+using GymManagementG04.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using MVC_Gym.Contexts;
 using MVC_Gym.Entities;
@@ -40,6 +40,14 @@ namespace GymManagementG04.Repositories.Classes
                                     .Take(1))
                             .ThenInclude(Mb => Mb.Plan)
                             .FirstOrDefaultAsync(M => M.Id == id, ct);
+        }
+
+        public async Task<string?> GetPhotoAsync(int id, CancellationToken ct = default)
+        {
+            return await _dbContext.Members.AsNoTracking()
+                .Where(M => M.Id == id)
+                .Select(M => M.Photo)
+                .FirstOrDefaultAsync(ct);
         }
     }
 }

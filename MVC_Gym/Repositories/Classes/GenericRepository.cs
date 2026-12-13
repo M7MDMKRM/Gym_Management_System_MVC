@@ -49,6 +49,14 @@ namespace GymManagementG04.Repositories.Classes
             return await SaveAsync(ct);
         }
 
+        public async Task<int> CountAsync(Expression<Func<T, bool>>? predicate = null, CancellationToken ct = default)
+        {
+            if (predicate is not null)
+                return await _dbContext.Set<T>().CountAsync(predicate, ct);
+
+            return await _dbContext.Set<T>().CountAsync(ct);
+        }
+
         private async Task<int> SaveAsync(CancellationToken ct = default)
         {
             try

@@ -1,0 +1,66 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using MVC_Gym.Services.Interfaces;
+using MVC_Gym.ViewModels.Memberships;
+
+namespace MVC_Gym.Controllers
+{
+    [Authorize]
+    public class MembershipController : Controller
+    {
+        private readonly IMembershipService _membershipService;
+
+        public MembershipController(IMembershipService membershipService)
+        {
+            _membershipService = membershipService;
+        }
+
+        public async Task<IActionResult> Index(CancellationToken ct)
+        {
+            var memberships = await _membershipService.GetAllMembershipsAsync(ct);
+            return View(memberships);
+        }
+
+        public async Task<IActionResult> Create(int? memberId, CancellationToken ct)
+        {
+            await PopulateDropDownListsAsync(ct);
+            return View(new CreateMembershipViewModel() { MemberId = memberId ?? 0, StartDate = DateTime.Now });
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Create(CreateMembershipViewModel model, CancellationToken ct)
+        {
+            if (ModelState.IsValid)
+            {
+                var result = await _membershipService.CreateMembershipAsync(model, ct);
+                if (result)
+                {
+                    TempData["SuccessMessage"] = "Membership Created Successfully";
+                    return RedirectToAction(nameof(Index));
+                }
+                ModelState.AddModelError("", "Failed To Create Membership");
+            }
+            await PopulateDropDownListsAsync(ct);
+            return View(model);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Cancel(int id, CancellationToken ct)
+        {
+            var result = await _membershipService.CancelMembershipAsync(id, ct);
+            if (result)
+                TempData["SuccessMessage"] = "Membership Cancelled Successfully";
+            else
+                TempData["ErrorMessage"] = "Can't Cancel This Membership";
+
+            return RedirectToAction(nameof(Index));
+        }
+
+        private async Task PopulateDropDownListsAsync(CancellationToken ct)
+        {
+            ViewBag.Members = new SelectList(await _membershipService.GetMembersForDropDownAsync(ct), "Id", "Name");
+            ViewBag.Plans = new SelectList(await _membershipService.GetPlansForDropDownAsync(ct), "Id", "Name");
+        }
+    }
+}

@@ -11,5 +11,6 @@ namespace GymManagementG04.Repositories.Interfaces
         Task<T?> FirstOrDefaultAsync(Expression<Func<T, bool>> predicate, bool tracking = false, CancellationToken ct = default);
         Task<int> UpdateAsync(CancellationToken ct = default);
         Task<int> DeleteAsync(T entity, CancellationToken ct = default);
+        Task<int> CountAsync(Expression<Func<T, bool>>? predicate = null, CancellationToken ct = default);
     }
 }

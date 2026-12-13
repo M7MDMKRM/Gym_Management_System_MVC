@@ -1,6 +1,8 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using MVC_Gym.Contexts;
 using MVC_Gym.DataSeeding;
+using MVC_Gym.Entities.Identity;
 
 namespace MVC_Gym
 {
@@ -21,6 +23,10 @@ namespace MVC_Gym
 
             var seedPath = Path.Combine(app.Environment.ContentRootPath, "wwwroot", "Files");
             await GymDataSeeding.SeedAsync(dbContext, seedPath, logger);
+
+            var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+            var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+            await IdentityDataSeeding.SeedIdentityAsync(roleManager, userManager, logger);
         }
     }
 }
